@@ -125,3 +125,20 @@ export const ALLOWED_DOMAINS = [
   'esm.sh',
   'immersiveweb.dev',   // W3C Immersive Web: WebXR 機能記述子 URL として使用
 ]
+
+/**
+ * XRift 自身のドメイン。これとそのサブドメイン（api.xrift.net・assets.xrift.net など）は
+ * 運営が管理する接続先なので、allowedDomains に宣言しなくても通信を許可する
+ */
+export const FIRST_PARTY_DOMAIN = 'xrift.net'
+
+/**
+ * 宣言なしで通信を許可する接続先か（CDN・標準仕様・XRift 自身のドメイン）
+ *
+ * サブドメインは「.xrift.net」で終わるものだけ。evil-xrift.net や xrift.net.evil.com は含めない
+ */
+export function isBuiltinAllowedDomain(domain: string): boolean {
+  const host = domain.toLowerCase()
+  if (ALLOWED_DOMAINS.includes(host)) return true
+  return host === FIRST_PARTY_DOMAIN || host.endsWith(`.${FIRST_PARTY_DOMAIN}`)
+}

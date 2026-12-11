@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { analyzeCodeSecurity } from '../src/analyzer.js'
 import { CodeSecurityService, NEVER_ALLOWABLE_RULES, ALLOWABLE_RULES } from '../src/index.js'
 import { adjustViolationSeverity, determineFileContext } from '../src/utils/file-context.js'
-import { extractIceServerHost } from '../src/utils/helpers.js'
+import { extractIceServerHost, isBuiltinAllowedDomain } from '../src/utils/helpers.js'
 import type { FileContext } from '../src/types.js'
 
 describe('CodeSecurityService - analyzer', () => {
@@ -1066,6 +1066,35 @@ describe('Issue #25 - immersiveweb.dev は許可ドメイン', () => {
     const signals = analyzeCodeSecurity(code)
 
     expect(signals.detectedViolations.filter(v => v.rule === 'no-unauthorized-domain')).toHaveLength(0)
+  })
+})
+
+describe('xrift.net とそのサブドメインは宣言なしで許可される', () => {
+  it.each([
+    "fetch('https://api.xrift.net/worlds')",
+    "fetch('https://assets.xrift.net/users/a/b.glb')",
+    "new WebSocket('wss://api.xrift.net/ws')",
+    "img.src = 'https://xrift.net/terms'",
+  ])('%s は no-unauthorized-domain にならない', (code) => {
+    const signals = analyzeCodeSecurity(code)
+
+    expect(signals.detectedViolations.filter(v => v.rule === 'no-unauthorized-domain')).toHaveLength(0)
+  })
+
+  it.each([
+    "fetch('https://evil-xrift.net/steal')",
+    "fetch('https://xrift.net.evil.com/steal')",
+  ])('%s は xrift.net に似た別ドメインなので検出される', (code) => {
+    const signals = analyzeCodeSecurity(code)
+
+    expect(signals.detectedViolations).toEqual(
+      expect.arrayContaining([expect.objectContaining({ rule: 'no-unauthorized-domain' })])
+    )
+  })
+
+  it('isBuiltinAllowedDomain は大文字小文字を区別しない', () => {
+    expect(isBuiltinAllowedDomain('API.XRIFT.NET')).toBe(true)
+    expect(isBuiltinAllowedDomain('xrift.network')).toBe(false)
   })
 })
 
