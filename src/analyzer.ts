@@ -12,7 +12,7 @@ import {
   getCalleeName,
   isIceServerUrl,
   getLocation,
-  ALLOWED_DOMAINS
+  isBuiltinAllowedDomain
 } from './utils/helpers.js'
 
 /**
@@ -388,7 +388,7 @@ export function analyzeCodeSecurity(
               const domains = extractDomains([url])
               const allowedDomains = permissions?.network?.allowedDomains || []
               const unauthorized = domains.filter(
-                d => !allowedDomains.includes(d) && !ALLOWED_DOMAINS.includes(d)
+                d => !allowedDomains.includes(d) && !isBuiltinAllowedDomain(d)
               )
               if (unauthorized.length > 0) {
                 signals.hasNetworkAPI = true
@@ -718,7 +718,7 @@ export function analyzeCodeSecurity(
             const domains = extractDomains([url])
             const allowedDomains = permissions?.network?.allowedDomains || []
             const unauthorized = domains.filter(
-              d => !allowedDomains.includes(d) && !ALLOWED_DOMAINS.includes(d)
+              d => !allowedDomains.includes(d) && !isBuiltinAllowedDomain(d)
             )
             if (unauthorized.length > 0) {
               signals.hasNetworkAPI = true
@@ -887,7 +887,7 @@ export function analyzeCodeSecurity(
           const domains = extractDomains([url])
           const allowedDomains = permissions?.network?.allowedDomains || []
           const unauthorized = domains.filter(
-            d => !allowedDomains.includes(d) && !ALLOWED_DOMAINS.includes(d)
+            d => !allowedDomains.includes(d) && !isBuiltinAllowedDomain(d)
           )
           if (unauthorized.length > 0) {
             signals.hasNetworkWithoutPermission = true
@@ -998,7 +998,7 @@ export function analyzeCodeSecurity(
             const domains = extractDomains(urlMatches)
             const allowedDomains = permissions?.network?.allowedDomains || []
             const unauthorized = domains.filter(
-              d => !allowedDomains.includes(d) && !ALLOWED_DOMAINS.includes(d)
+              d => !allowedDomains.includes(d) && !isBuiltinAllowedDomain(d)
             )
             if (unauthorized.length > 0) {
               signals.hasNetworkAPI = true
@@ -1052,7 +1052,7 @@ export function analyzeCodeSecurity(
           const domains = extractDomains(urlMatches)
           const allowedDomains = permissions?.network?.allowedDomains || []
           const unauthorized = domains.filter(
-            d => !allowedDomains.includes(d) && !ALLOWED_DOMAINS.includes(d)
+            d => !allowedDomains.includes(d) && !isBuiltinAllowedDomain(d)
           )
           if (unauthorized.length > 0) {
             signals.hasNetworkAPI = true
@@ -1119,7 +1119,7 @@ export function analyzeCodeSecurity(
           const domains = extractDomains([url])
           const allowedDomains = permissions?.network?.allowedDomains || []
           const unauthorized = domains.filter(
-            d => !allowedDomains.includes(d) && !ALLOWED_DOMAINS.includes(d)
+            d => !allowedDomains.includes(d) && !isBuiltinAllowedDomain(d)
           )
           if (unauthorized.length > 0) {
             signals.hasNetworkWithoutPermission = true
@@ -1171,7 +1171,7 @@ export function analyzeCodeSecurity(
     const allowedDomains = permissions?.network?.allowedDomains || []
     for (const { url, node } of iceServerUrls) {
       const host = extractIceServerHost(url)
-      if (host && (allowedDomains.includes(host) || ALLOWED_DOMAINS.includes(host))) continue
+      if (host && (allowedDomains.includes(host) || isBuiltinAllowedDomain(host))) continue
       signals.hasNetworkWithoutPermission = true
       signals.detectedViolations.push(createViolation(
         'no-unauthorized-domain',
@@ -1198,7 +1198,7 @@ export function analyzeCodeSecurity(
   if (signals.hasNetworkAPI) {
     const allowedDomains = permissions?.network?.allowedDomains || []
     const unauthorizedDomains = signals.referencedDomains.filter(
-      domain => !allowedDomains.includes(domain) && !ALLOWED_DOMAINS.includes(domain)
+      domain => !allowedDomains.includes(domain) && !isBuiltinAllowedDomain(domain)
     )
 
     // リテラル URL で非許可ドメイン → バンドル依存でも絶対に抑制されない
