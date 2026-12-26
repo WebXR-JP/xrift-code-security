@@ -138,6 +138,23 @@ const result = service.validate({
 - `SecuritySignals` / `Violation`
 - `CodePermissions` / `FileContext`
 
+## リリース（Changesets）
+
+`package.json` の `version` は手で上げません。利用者に影響する変更を入れる PR には changeset を足します（`npx changeset`、または `.changeset/<任意の名前>.md` を直接書く）。
+
+```md
+---
+"@xrift/code-security": patch
+---
+
+`.wasm` の読み込みを通信として検出しないようにする
+```
+
+- 種類の目安（0.x の間）: 機能追加・破壊的変更は `minor`、バグ修正などは `patch`
+- 本文は CHANGELOG とリリース PR にそのまま載るので、利用者向けに書く
+- ドキュメントや CI だけの変更には changeset は不要
+- 流れ: PR を main にマージ → `chore: release packages` PR が自動で作られる（更新される）→ それをマージすると GitHub Actions がテストとビルドを通してから npm に公開し、タグと GitHub Release を付ける
+
 ## License
 
 MIT
