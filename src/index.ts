@@ -55,21 +55,6 @@ export class CodeSecurityService {
     // ファイルコンテキストを判定（指定されていない場合は自動判定）
     const fileContext = request.fileContext || determineFileContext(request.code)
 
-    // 共有ライブラリはホストが提供するためスキャン不要
-    if (fileContext.isSharedLibrary) {
-      return {
-        valid: true,
-        securityScore: 0,
-        violations: { critical: [], warnings: [] },
-        analysis: {
-          entropy: 0,
-          suspiciousPatterns: [],
-          detectedAPIs: [],
-          externalDependencies: [],
-        },
-      }
-    }
-
     // worldPermissions の allowedDomains をマージ
     const mergedPermissions = this.mergePermissions(
       request.manifestConfig?.permissions,
