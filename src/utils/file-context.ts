@@ -2,7 +2,9 @@ import type { FileContext } from '../types.js'
 
 /**
  * ホストが提供するプラットフォーム共有パッケージ
- * これらの __federation_shared_* ファイルのみスキャン対象から除外される
+ *
+ * ファイル名は誰でも自由に付けられるので、この名前を根拠に審査を省いたり緩めたりしない。
+ * 種類の表示にだけ使い、審査の基準はバンドルされた依存ライブラリと同じにする
  */
 export const PLATFORM_SHARED_PACKAGES = [
   'react',
@@ -35,7 +37,7 @@ function isKnownSharedPackage(filePath: string): boolean {
  *
  * 判定ロジック:
  * - __federation_expose_World: ユーザーコード (最も厳格)
- * - __federation_shared_ + 既知パッケージ: 共有ライブラリ (ホスト提供、スキャン除外)
+ * - __federation_shared_ + 既知パッケージ: 共有ライブラリ (バンドルされた依存ライブラリと同じ基準)
  * - __federation_fn_import: Module Federationインフラ (厳格)
  * - remoteEntry.js: Module Federationエントリーポイント (Module Federationが自動生成、緩和可能)
  * - その他: バンドルされた依存ライブラリ (緩和可能)
@@ -154,7 +156,7 @@ export function describeFileContext(context: FileContext): string {
     return 'ユーザーコード（最も厳格に検証）'
   }
   if (context.isSharedLibrary) {
-    return '共有ライブラリ（Module Federation自動生成、技術的違反を抑制）'
+    return '共有ライブラリ（バンドルされた依存ライブラリと同じ基準、技術的違反を抑制）'
   }
   if (context.isBundledDependency) {
     return 'バンドルされた依存ライブラリ（技術的違反を抑制）'
